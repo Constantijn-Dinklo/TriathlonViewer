@@ -15,16 +15,13 @@
     import type Geometry from 'ol/geom/Geometry';
 
     import 'ol/ol.css';
+    import { useCourseStore } from '../stores/course';
+import { useAthleteStore } from '../stores/athlete';
 
+    const course = useCourseStore();
+    const athlete = useAthleteStore();
 
     const mapRoot = ref(undefined)
-
-    const props = defineProps<{
-        swimRoutePoints: { x: number, y: number}[],
-        bikeRoutePoints: { x: number, y: number}[],
-        runRoutePoints: { x: number, y: number}[],
-        athletePoints: {x: number, y: number, color: string}[]
-    }>()
 
     const vectorSource = new VectorSource()
 
@@ -67,24 +64,24 @@
         })
     })
 
-    watch(() => props.swimRoutePoints, () => {
+    watch(() => course.swim, () => {
         updateSwimRoute()
     }, {deep: true})
 
-    watch(() => props.bikeRoutePoints, () => {
+    watch(() => course.bike, () => {
         updateBikeRoute()
-    }, { deep: true})
+    }, {deep: true})
 
-    watch(() => props.runRoutePoints, () => {
+    watch(() => course.run, () => {
         updateRunRoute()
-    }, { deep: true})
+    }, {deep: true})
 
-    watch(() => props.athletePoints, () => {
+    watch(() => athlete.athletePoints, () => {
         updateAthletePoints()
-    }, { deep: true })
+    }, {deep: true})
 
     function updateSwimRoute() {
-        const coords = props.swimRoutePoints.map((point) => fromLonLat([point.y, point.x]))
+        const coords = course.swim.points.map((point) => fromLonLat([point.y, point.x]))
 
         if(!coords.length) return;
 
@@ -108,7 +105,8 @@
     }
 
     function updateBikeRoute() {
-        const coords = props.bikeRoutePoints.map((point) => fromLonLat([point.y, point.x]))
+        // const coords = props.bikeRoutePoints.map((point) => fromLonLat([point.y, point.x]))
+        const coords = course.bike.points.map((point) => fromLonLat([point.y, point.x]))
 
         if(!coords.length) return;
 
@@ -132,7 +130,7 @@
     }
 
     function updateRunRoute() {
-        const coords = props.runRoutePoints.map((point) => fromLonLat([point.y, point.x]))
+        const coords = course.run.points.map((point) => fromLonLat([point.y, point.x]))
 
         if(!coords.length) return;
 
@@ -156,11 +154,13 @@
     }
 
     function updateAthletePoints() {
-        athletePointFeatures = props.athletePoints.map((athletePoint) => {
+        athletePointFeatures = athlete.athletePoints.map((athletePoint) => {
             //For some reason the type 'Point' does not work, so we make a tiny line.
             //This line looks like a point on the map 
             const coord = fromLonLat([athletePoint.y, athletePoint.x]);
             const coord2 = [coord[0] + 0.00001, coord[1] + 0.00001]
+
+            // const stroke = athletePoint.number == 1101 ? 20 : 10;
             
             const geojson = {
                 type: 'Feature',

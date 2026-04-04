@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { useCourseStore } from '../stores/course';
 
-const emit = defineEmits<{
-    (e: 'swimPoints', swimPoints: {x: number, y: number}[]): void,
-    (e: 'bikePoints', swimPoints: {x: number, y: number}[]): void,
-    (e: 'runPoints', swimPoints: {x: number, y: number}[]): void
-}>()
+
+  const course = useCourseStore();
+
+  const emit = defineEmits<{
+      (e: 'swimPoints', swimPoints: {x: number, y: number}[]): void,
+      (e: 'bikePoints', swimPoints: {x: number, y: number}[]): void,
+      (e: 'runPoints', swimPoints: {x: number, y: number}[]): void
+  }>()
 
   async function handleFileUpload(event: Event):Promise<{x: number, y:number}[]>{
     const input = event.target as HTMLInputElement;
@@ -17,8 +21,8 @@ const emit = defineEmits<{
       const pointFile = new FileReader();
       pointFile.onload = () => {
         try {
-          let swimJson = JSON.parse(pointFile.result as string)
-          let coursePoints = swimJson.gpx.trk.trkseg.trkpt
+          let json = JSON.parse(pointFile.result as string)
+          let coursePoints = json.gpx.trk.trkseg.trkpt
           points = coursePoints.map((coursePoint: any) => {
             return {
               x: Number(coursePoint._lat),
@@ -41,11 +45,12 @@ const emit = defineEmits<{
   async function readSwimFile(event: Event){
     const points = await handleFileUpload(event);
     if(points.length > 1){
+      //For some reason the first and second point in the file can be the same point, remove the first point
       if(points[0].x == points[1].x && points[0].y == points[1].y){
         points.shift() 
       }
     }
-    emit('swimPoints', points);
+    course.setSwimCourse(points);
   }
 
   async function readBikeFile(event: Event) {
@@ -55,7 +60,7 @@ const emit = defineEmits<{
         points.shift() 
       }
     }
-    emit('bikePoints', points)
+    course.setBikeCourse(points);
   }
 
   async function readRunFile(event: Event) {
@@ -65,7 +70,7 @@ const emit = defineEmits<{
         points.shift() 
       }
     }
-    emit('runPoints', points)
+    course.setRunCourse(points);
   }
 
 </script>
